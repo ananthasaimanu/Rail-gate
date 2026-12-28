@@ -4,9 +4,20 @@ RailGate is an installable mobile web app for finding Indian railway level cross
 
 ## Run locally
 
-1. Set `DATABASE_URL` for PostgreSQL. The provided `drizzle.config.json` defaults to the bundled local database; adjust its connection setting if using a different instance.
-2. Run `npm install` and `npx drizzle-kit push`.
-3. Run `npm run dev` and open `http://localhost:3000`.
+1. Run `npm install`.
+2. Run `npm run dev` and open `http://localhost:3000`. The homepage (Explore, search, bookmarks, and "Near me") runs on the bundled sample directory and needs no database.
+
+For the server-side database features, set `DATABASE_URL` for PostgreSQL, then run `npx drizzle-kit push`. The provided `drizzle.config.json` defaults to the bundled local database; adjust its connection setting if using a different instance.
+
+## Hosting (fixing the GitHub Pages 404)
+
+The site previously returned **404** on GitHub Pages because the repository contained only loose source files: there was no Next.js `app/` directory to build a page from, no static `index.html`, and no workflow for Pages to deploy. All three are now in place:
+
+- `src/app/page.tsx` is the homepage route, so `next build` produces a real page.
+- `next.config.ts` sets `output: "export"`, so the build emits a static site in `out/` that any static host (including GitHub Pages) can serve. No Node server or database is needed to serve the homepage.
+- `.github/workflows/pages.yml` builds that static export on every push to `main` and deploys it to GitHub Pages, setting `NEXT_PUBLIC_BASE_PATH` to `/<repository-name>` so asset links work under `https://<user>.github.io/<repo>/`.
+
+To publish: merge to `main`, then in **Settings → Pages** set the source to **GitHub Actions** and wait for the "Deploy to GitHub Pages" workflow run to finish. The curated sample directory is what the static homepage shows; the database-backed features below (`POST /api/feed`, accounts, live registry) require a Node server with `DATABASE_URL` set and cannot run on GitHub Pages.
 
 The app seeds a small sample directory on first access. The Explore page starts with six Bengaluru examples; other example cities are searchable by name. Sample locations, codes, and statuses are illustrative. Production coverage is limited to the crossings loaded from an authorized registry. Once a live registry is imported, discovery uses that registry instead of the sample directory. HTTPS is required for location features and installation outside localhost.
 

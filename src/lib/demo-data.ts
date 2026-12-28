@@ -1,6 +1,4 @@
-import { db } from "@/db";
-import { gates } from "@/db/schema";
-import type { Status } from "@/lib/model";
+import type { Gate, Status } from "@/lib/model";
 
 type Example = [string, string, string, string, string, string, number, number, Status, number];
 const examples: Example[] = [
@@ -19,13 +17,24 @@ const examples: Example[] = [
   ["nemom", "Nemom Level Crossing", "LC 73", "Nemom", "Thiruvananthapuram", "Kerala", 8.446, 76.9902, "closed", 3],
 ];
 
-let seeding: Promise<unknown> | undefined;
-export function ensureDemoDirectory() {
-  if (!seeding) {
-    seeding = db.insert(gates).values(examples.map((row, rank) => {
-      const [id, name, code, locality, city, state, latitude, longitude, demoStatus, demoAge] = row;
-      return { id: `demo-${id}`, name, code, locality, city, state, latitude, longitude, demo: true, demoStatus, demoAge, rank };
-    })).onConflictDoNothing().then(() => undefined).catch((error) => { seeding = undefined; throw error; });
-  }
-  return seeding;
-}
+/**
+ * Sample directory used by the statically hosted homepage. This module is
+ * pure data (no database import) so the page can be built and served as a
+ * static export — e.g. on GitHub Pages — without DATABASE_URL.
+ * Sample locations, codes, and statuses are illustrative.
+ */
+export const DEMO_GATES: Gate[] = examples.map(
+  ([id, name, code, locality, city, state, latitude, longitude, demoStatus, demoAge], rank) => ({
+    id: `demo-${id}`,
+    name,
+    code,
+    locality,
+    city,
+    state,
+    latitude,
+    longitude,
+    status: demoStatus,
+    demoAge,
+    rank,
+  }),
+);
