@@ -4,7 +4,11 @@ import { Pool } from "pg";
 const databaseUrl = process.env.DATABASE_URL;
 
 if (!databaseUrl) {
-  throw new Error("DATABASE_URL is required");
+  // Only server-side database features need DATABASE_URL. The statically
+  // hosted homepage (src/lib/demo-data.ts) does not import this module.
+  throw new Error(
+    "DATABASE_URL is required for server-side database features. Set it in your server environment (see README).",
+  );
 }
 
 const globalForDb = globalThis as typeof globalThis & {
